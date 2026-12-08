@@ -1,14 +1,27 @@
 import { Link } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../redux/hooks";
+import { toggleTheme } from "../redux/store";
 import Icon from "./Icon";
 
 interface AdminHeaderProps {
+  menuOpen: boolean;
   onMenuClick: () => void;
 }
 
-function AdminHeader({ onMenuClick }: AdminHeaderProps) {
+function AdminHeader({ menuOpen, onMenuClick }: AdminHeaderProps) {
+  const dispatch = useAppDispatch();
+  const isDarkTheme = useAppSelector((state) => state.theme.mode === "dark");
+
   return (
     <header className="admin-header">
-      <button className="menu-toggle" onClick={onMenuClick} aria-label="Toggle menu">
+      <button
+        className="menu-toggle"
+        type="button"
+        onClick={onMenuClick}
+        aria-label="Toggle menu"
+        aria-expanded={menuOpen}
+        aria-controls="admin-sidebar"
+      >
         <Icon name="menu" />
       </button>
       <label className="admin-search">
@@ -17,8 +30,15 @@ function AdminHeader({ onMenuClick }: AdminHeaderProps) {
         <kbd>⌘ K</kbd>
       </label>
       <div className="header-actions">
-        <button className="theme-toggle" aria-label="Theme options">
-          <span>☼</span><i /><span>☾</span>
+        <button
+          className="theme-toggle"
+          type="button"
+          aria-label="Dark theme"
+          aria-pressed={isDarkTheme}
+          title="Toggle dark theme"
+          onClick={() => dispatch(toggleTheme())}
+        >
+          <span aria-hidden="true">☼</span><i aria-hidden="true" /><span aria-hidden="true">☾</span>
         </button>
         <button className="header-icon" aria-label="Notifications"><Icon name="bell" size={17} /><i /></button>
         <button className="header-icon calendar-icon" aria-label="Calendar"><Icon name="calendar" size={16} /></button>

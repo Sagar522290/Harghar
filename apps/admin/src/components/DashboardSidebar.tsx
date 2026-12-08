@@ -9,7 +9,7 @@ interface DashboardSidebarProps {
 
 function DashboardSidebar({ isOpen, onNavigate }: DashboardSidebarProps) {
   return (
-    <aside className={`sidebar ${isOpen ? "sidebar-open" : ""}`}>
+    <aside id="admin-sidebar" className={`sidebar ${isOpen ? "sidebar-open" : ""}`}>
       <a className="admin-brand" href="#dashboard" aria-label="HARghAR admin home">
         <img src={logo} alt="HARghAR" />
       </a>

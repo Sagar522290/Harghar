@@ -15,7 +15,7 @@ function CustomerChart() {
     <article className="panel customers-panel">
       <div className="panel-title">
         <div>
-          <h2>Customers Map</h2>
+          <h2>Weekly Sales</h2>
           <p>Weekly sales comparison</p>
         </div>
         <button className="period-button small">Last week <Icon name="chevron" size={12} /></button>

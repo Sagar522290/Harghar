@@ -31,8 +31,8 @@ export interface Stat {
 }
 
 export const stats: Stat[] = [
-  { label: "Total Orders", value: "42,750", change: "+5.6%", note: "Increase in sales last week", icon: "bag", tone: "orange" },
-  { label: "Total Customers", value: "82,365", change: "+1.5%", note: "Total visitors decreased by", icon: "customers", tone: "purple" },
+  { label: "Total Orders", value: "42,750", change: "+5.6%", note: "Orders increased last week", icon: "bag", tone: "orange" },
+  { label: "Total Customers", value: "82,365", change: "+1.5%", note: "Visitors increased last week", icon: "customers", tone: "purple" },
   { label: "Unique Customers", value: "18,642", change: "+3.1%", note: "Increase last week", icon: "customers", tone: "green" },
   { label: "Total Sales", value: "$50,354", change: "+5.4%", note: "Revenue increase this month", icon: "trend", tone: "orange" },
 ];
@@ -42,7 +42,7 @@ export const sellers = [
   { name: "Chair", sku: "PRD0206", emoji: "🪑", tone: "sand", sale: "+40%" },
   { name: "Smart Watch", sku: "PRD0208", emoji: "⌚", tone: "lavender", sale: "+30%" },
   { name: "Trendy Ladies Purse", sku: "PRD0212", emoji: "👜", tone: "rose", sale: "+15%" },
-  { name: "Bluetooth Speaker", sku: "PRD0212", emoji: "🔊", tone: "mint", sale: "+12.5%" },
+  { name: "Bluetooth Speaker", sku: "PRD0213", emoji: "🔊", tone: "mint", sale: "+12.5%" },
 ];
 
 export const orders = [
