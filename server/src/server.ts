@@ -4,16 +4,9 @@ import { env } from "./config/env";
 
 async function startServer(): Promise<void> {
   if (!env.apiOnlyMode && env.mongoUri) {
-    try {
-      await connectDatabase(env.mongoUri);
-    } catch (error) {
-      console.error("Unable to connect to the configured local MongoDB. Server startup aborted.");
-      console.error(error);
-      process.exitCode = 1;
-      return;
-    }
+    await connectDatabase(env.mongoUri);
   } else {
-    console.warn("API_ONLY_MODE is enabled. Starting without MongoDB; database health will be disconnected.");
+    console.warn("API_ONLY_MODE is enabled. Starting without MongoDB.");
   }
 
   const server = app.listen(env.port, () => {
@@ -31,4 +24,7 @@ async function startServer(): Promise<void> {
   process.on("SIGTERM", () => shutdown("SIGTERM"));
 }
 
-void startServer();
+void startServer().catch((error: unknown) => {
+  console.error("Unable to start server:", error);
+  process.exitCode = 1;
+});
