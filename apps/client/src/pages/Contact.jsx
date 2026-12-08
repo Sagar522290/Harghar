@@ -24,7 +24,7 @@ function Contact() {
             <label className="grid gap-2 text-sm font-medium text-slate-700">
               Name
               <input
-                className="rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#ff7900] focus:ring-2 focus:ring-orange-100"
+                className="w-full min-w-0 rounded-xl border border-slate-200 px-4 py-3 text-base outline-none focus:border-[#ff7900] focus:ring-2 focus:ring-orange-100 sm:text-sm"
                 name="name"
                 type="text"
                 autoComplete="name"
@@ -34,7 +34,7 @@ function Contact() {
             <label className="grid gap-2 text-sm font-medium text-slate-700">
               Email
               <input
-                className="rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#ff7900] focus:ring-2 focus:ring-orange-100"
+                className="w-full min-w-0 rounded-xl border border-slate-200 px-4 py-3 text-base outline-none focus:border-[#ff7900] focus:ring-2 focus:ring-orange-100 sm:text-sm"
                 name="email"
                 type="email"
                 autoComplete="email"
@@ -45,7 +45,7 @@ function Contact() {
           <label className="grid gap-2 text-sm font-medium text-slate-700">
             Message
             <textarea
-              className="min-h-36 resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#ff7900] focus:ring-2 focus:ring-orange-100"
+              className="min-h-36 w-full min-w-0 resize-y rounded-xl border border-slate-200 px-4 py-3 text-base outline-none focus:border-[#ff7900] focus:ring-2 focus:ring-orange-100 sm:text-sm"
               name="message"
               rows={5}
               required
