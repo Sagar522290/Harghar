@@ -9,4 +9,34 @@ const categories = [
   { name: "Sports & Fitness", detail: "Gear to keep you moving", icon: "🏀", color: "bg-emerald-50" },
 ];
 
+export const homeCategorySections = [
+  {
+    id: "everyday-favourites",
+    eyebrow: "Start with the essentials",
+    title: "Everyday favourites",
+    description: "Smart picks, personal style, home comforts, and everyday care.",
+    tone: "sunshine",
+    names: ["Electronics", "Fashion", "Home & Kitchen", "Beauty & Care"],
+  },
+  {
+    id: "home-and-family",
+    eyebrow: "For home and family",
+    title: "Little everyday essentials",
+    description: "Find daily needs and playful picks for little ones.",
+    tone: "mint",
+    names: ["Grocery & Daily Needs", "Toys & Baby"],
+  },
+  {
+    id: "read-create-move",
+    eyebrow: "Follow your interests",
+    title: "Read, create & move",
+    description: "Browse books, stationery, and gear to keep you moving.",
+    tone: "lavender",
+    names: ["Books & Stationery", "Sports & Fitness"],
+  },
+].map(({ names, ...section }) => ({
+  ...section,
+  categories: categories.filter((category) => names.includes(category.name)),
+}));
+
 export default categories;
