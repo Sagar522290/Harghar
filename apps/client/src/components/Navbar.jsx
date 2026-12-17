@@ -27,37 +27,37 @@ function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 w-full">
       <nav
-        className="relative flex min-h-[72px] w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-white/80 bg-white/95 px-4 py-2 shadow-[0_12px_35px_rgba(20,40,90,0.10)] backdrop-blur sm:px-6 lg:px-7 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(180px,260px)_minmax(0,1fr)] lg:gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(220px,360px)_minmax(0,1fr)] xl:gap-4 2xl:grid-cols-[minmax(0,1fr)_minmax(260px,440px)_minmax(0,1fr)]"
+        className="relative flex min-h-[72px] w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-white/80 bg-white/95 px-4 py-2 shadow-[0_12px_35px_rgba(20,40,90,0.10)] backdrop-blur sm:px-6 lg:flex-nowrap lg:px-7"
         aria-label="Main navigation"
       >
-        <div className="flex min-w-0 items-center gap-2 xl:gap-3">
+        <div className="flex min-w-[280px] flex-1 items-center gap-2 xl:gap-3 2xl:min-w-[420px]">
           <Link to="/" className="shrink-0" aria-label="HARghAR home">
             <img className="h-9 w-auto object-contain sm:h-10 lg:h-8 xl:h-9 2xl:h-10" src={logo} alt="HARghAR" />
           </Link>
 
-          <div className="hidden items-center gap-2 whitespace-nowrap text-[10px] font-semibold text-[#102858] lg:flex xl:gap-3 xl:text-[11px] 2xl:text-xs">
-            <Link to="/" className="rounded-full px-1 py-2 text-[#f16a00] transition-colors hover:text-[#d96200] hover:underline underline-offset-4 2xl:px-2">
+          <div className="hidden items-center gap-2 whitespace-nowrap text-sm font-semibold text-[#102858] lg:flex xl:gap-3 xl:text-[15px] 2xl:text-base">
+            <Link to="/" className="rounded-full px-2 py-2 text-[#f16a00] transition-colors hover:text-[#d96200] hover:underline underline-offset-4 2xl:px-3">
               Home
             </Link>
-            <Link to="/shop" className="flex items-center gap-1 rounded-full px-1 py-2 transition-colors hover:text-[#f16a00] hover:underline underline-offset-4 2xl:px-2">
+            <Link to="/shop" className="flex items-center gap-1 rounded-full px-2 py-2 transition-colors hover:text-[#f16a00] hover:underline underline-offset-4 2xl:px-3">
               Shop <Chevron />
             </Link>
             <Link
               to="/categories"
-              className="flex items-center gap-1 rounded-full px-1 py-2 transition-colors hover:text-[#f16a00] hover:underline underline-offset-4 2xl:px-2"
+              className="flex items-center gap-1 rounded-full px-2 py-2 transition-colors hover:text-[#f16a00] hover:underline underline-offset-4 2xl:px-3"
             >
               Categories <Chevron />
             </Link>
-            <Link to="/about" className="rounded-full px-1 py-2 transition-colors hover:text-[#f16a00] hover:underline underline-offset-4 2xl:px-2">
+            <Link to="/about" className="rounded-full px-2 py-2 transition-colors hover:text-[#f16a00] hover:underline underline-offset-4 2xl:px-3">
               About
             </Link>
-            <Link to="/contact" className="rounded-full px-1 py-2 transition-colors hover:text-[#f16a00] hover:underline underline-offset-4 2xl:px-2">
+            <Link to="/contact" className="rounded-full px-2 py-2 transition-colors hover:text-[#f16a00] hover:underline underline-offset-4 2xl:px-3">
               Contact
             </Link>
           </div>
         </div>
 
-        <label className="order-last flex h-9 w-full min-w-0 items-center gap-2 rounded-full border border-indigo-100 bg-[#f7f8ff] px-3 text-[#102858] shadow-sm transition focus-within:border-[#ff7900] focus-within:ring-2 focus-within:ring-orange-100 xl:order-none xl:mx-0 xl:w-auto xl:max-w-none xl:flex-1">
+        <label className="order-last flex h-9 w-full min-w-0 items-center gap-2 rounded-full border border-indigo-100 bg-[#f7f8ff] px-3 text-[#102858] shadow-sm transition focus-within:border-[#ff7900] focus-within:ring-2 focus-within:ring-orange-100 lg:order-none lg:ml-10 lg:mr-2 lg:w-[min(28vw,360px)] lg:flex-none xl:ml-14 xl:mr-3 xl:w-[min(32vw,440px)] 2xl:ml-16 2xl:mr-4 2xl:w-[440px]">
           <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8" />
             <path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -70,7 +70,7 @@ function Navbar() {
           />
         </label>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-4 lg:justify-self-end">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3 lg:ml-0 lg:flex-1 lg:justify-end lg:gap-4">
           <Link to="/profile" className="text-[#102858] transition hover:text-[#f16a00]" aria-label="Your profile">
             <svg className="h-6 w-6 sm:h-7 sm:w-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="12" cy="7.5" r="3.5" stroke="currentColor" strokeWidth="1.7" />
@@ -99,7 +99,7 @@ function Navbar() {
             </span>
           </Link>
           <button
-            className="grid h-9 w-9 place-items-center rounded-full text-[#102858] transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900] lg:hidden"
+            className="grid h-8 w-8 place-items-center rounded-full text-[#102858] transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7900] lg:hidden"
             type="button"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
