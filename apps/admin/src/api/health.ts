@@ -1,3 +1,5 @@
+import { apiRequest } from "./client";
+
 export interface HealthResponse {
   success: boolean;
   application: string;
@@ -7,10 +9,6 @@ export interface HealthResponse {
   timestamp: string;
 }
 
-const baseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ?? "";
-
 export async function fetchHealth(): Promise<HealthResponse> {
-  const response = await fetch(`${baseUrl}/api/health`, { signal: AbortSignal.timeout(5000) });
-  if (!response.ok) throw new Error(`API returned HTTP ${response.status}.`);
-  return (await response.json()) as HealthResponse;
+  return apiRequest<HealthResponse>("/api/health", { signal: AbortSignal.timeout(5000) });
 }

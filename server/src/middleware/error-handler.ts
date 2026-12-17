@@ -6,5 +6,13 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, nex
     next(error);
     return;
   }
-  response.status(500).json({ success: false, message: "An unexpected server error occurred." });
+
+  const candidateStatus = error && typeof error === "object" ? error.status ?? error.statusCode : undefined;
+  const status =
+    typeof candidateStatus === "number" && Number.isInteger(candidateStatus) && candidateStatus >= 400 && candidateStatus < 600
+      ? candidateStatus
+      : 500;
+  const message =
+    status < 500 && error instanceof Error ? error.message : "An unexpected server error occurred.";
+  response.status(status).json({ success: false, message });
 };
