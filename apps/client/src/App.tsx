@@ -12,7 +12,7 @@ import Profile from "./pages/Profile";
 function App() {
 
   return (
-    <main className="flex min-h-screen flex-col bg-gradient-to-br from-[#f7f8ff] via-[#eaf0ff] to-[#c7d8ff] pt-[92px] text-[#102858]">
+    <main className="storefront-shell flex min-h-screen flex-col pt-[108px] text-[#102858] xl:pt-[80px]">
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
