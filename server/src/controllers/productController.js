@@ -77,4 +77,91 @@ async function getProduct(request, response) {
   response.json({ success: true, data: product });
 }
 
-module.exports = { getProduct, listProducts };
+function parseProductInput(body) {
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const description = typeof body.description === "string" ? body.description.trim() : "";
+  const category = typeof body.category === "string" ? body.category.trim() : "";
+  const price = Number(body.price);
+  const stock = Number(body.stock);
+  const images = Array.isArray(body.images)
+    ? body.images.filter((image) => typeof image === "string" && image.trim()).map((image) => image.trim()).slice(0, 10)
+    : [];
+  const compareAtPrice = body.compareAtPrice === null || body.compareAtPrice === "" || body.compareAtPrice === undefined
+    ? null
+    : Number(body.compareAtPrice);
+  const discountPercent = body.discountPercent === "" || body.discountPercent === undefined
+    ? 0
+    : Number(body.discountPercent);
+  const offerName = typeof body.offerName === "string" ? body.offerName.trim().slice(0, 120) : "";
+  const offerEndsAt = body.offerEndsAt ? new Date(body.offerEndsAt) : null;
+
+  if (name.length < 2 || name.length > 160) return null;
+  if (!mongoose.Types.ObjectId.isValid(category)) return null;
+  if (!Number.isFinite(price) || price < 0) return null;
+  if (!Number.isInteger(stock) || stock < 0) return null;
+  if (description.length > 5000) return null;
+  if (compareAtPrice !== null && (!Number.isFinite(compareAtPrice) || compareAtPrice < price)) return null;
+  if (!Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) return null;
+  if (offerEndsAt !== null && Number.isNaN(offerEndsAt.getTime())) return null;
+  return { name, description, category, price, stock, images, compareAtPrice, discountPercent, offerName, offerEndsAt };
+}
+
+async function createProduct(request, response) {
+  const input = parseProductInput(request.body || {});
+  if (!input) {
+    response.status(400).json({ success: false, message: "Enter a valid name, category, price, and stock." });
+    return;
+  }
+  if (!await Category.exists({ _id: input.category, isActive: true })) {
+    response.status(400).json({ success: false, message: "Choose a valid category." });
+    return;
+  }
+  const product = await Product.create(input);
+  await product.populate("category", "name slug");
+  response.status(201).json({ success: true, data: product });
+}
+
+async function updateProduct(request, response) {
+  if (!mongoose.Types.ObjectId.isValid(request.params.productId)) {
+    response.status(400).json({ success: false, message: "Product ID is invalid." });
+    return;
+  }
+  const input = parseProductInput(request.body || {});
+  if (!input) {
+    response.status(400).json({ success: false, message: "Enter a valid name, category, price, and stock." });
+    return;
+  }
+  if (!await Category.exists({ _id: input.category, isActive: true })) {
+    response.status(400).json({ success: false, message: "Choose a valid category." });
+    return;
+  }
+  const product = await Product.findByIdAndUpdate(
+    request.params.productId,
+    { $set: input },
+    { new: true, runValidators: true },
+  ).populate("category", "name slug");
+  if (!product) {
+    response.status(404).json({ success: false, message: "Product not found." });
+    return;
+  }
+  response.json({ success: true, data: product });
+}
+
+async function deleteProduct(request, response) {
+  if (!mongoose.Types.ObjectId.isValid(request.params.productId)) {
+    response.status(400).json({ success: false, message: "Product ID is invalid." });
+    return;
+  }
+  const product = await Product.findByIdAndUpdate(
+    request.params.productId,
+    { $set: { isActive: false } },
+    { new: true },
+  );
+  if (!product) {
+    response.status(404).json({ success: false, message: "Product not found." });
+    return;
+  }
+  response.json({ success: true, message: "Product removed.", data: product });
+}
+
+module.exports = { getProduct, listProducts, createProduct, updateProduct, deleteProduct };

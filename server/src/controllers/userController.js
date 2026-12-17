@@ -99,4 +99,42 @@ async function getCurrentUser(request, response) {
   response.json({ success: true, user: serializeUser(user) });
 }
 
-module.exports = { adminLogin, getCurrentUser, login, register };
+async function listAdminCustomers(request, response) {
+  const Order = require("../models/orderModel");
+  const search = typeof request.query.search === "string" ? request.query.search.trim() : "";
+  const filter = { role: "user" };
+  if (search) {
+    const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter.$or = [
+      { name: { $regex: escaped, $options: "i" } },
+      { email: { $regex: escaped, $options: "i" } },
+    ];
+  }
+  const users = await User.find(filter).sort({ createdAt: -1 }).lean();
+  const userIds = users.map((user) => user._id);
+  const summaries = await Order.aggregate([
+    { $match: { user: { $in: userIds } } },
+    { $group: {
+      _id: "$user",
+      orderCount: { $sum: 1 },
+      spent: { $sum: "$total" },
+      lastOrderAt: { $max: "$createdAt" },
+    } },
+  ]);
+  const summaryByUser = new Map(summaries.map((summary) => [String(summary._id), summary]));
+  const data = users.map((user) => {
+    const summary = summaryByUser.get(String(user._id));
+    return {
+      id: String(user._id),
+      name: user.name,
+      email: user.email,
+      createdAt: user.createdAt,
+      orderCount: summary?.orderCount || 0,
+      spent: summary?.spent || 0,
+      lastOrderAt: summary?.lastOrderAt || null,
+    };
+  });
+  response.json({ success: true, data });
+}
+
+module.exports = { adminLogin, getCurrentUser, login, register, listAdminCustomers };

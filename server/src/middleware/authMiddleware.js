@@ -31,4 +31,16 @@ function requireAuth(request, response, next) {
   }
 }
 
-module.exports = { requireAuth };
+async function requireAdmin(request, response, next) {
+  requireAuth(request, response, async () => {
+    const User = require("../models/userModel");
+    const user = await User.findById(request.user.id).select("role").lean();
+    if (!user || user.role !== "admin") {
+      response.status(403).json({ success: false, message: "Admin access is required." });
+      return;
+    }
+    next();
+  });
+}
+
+module.exports = { requireAuth, requireAdmin };

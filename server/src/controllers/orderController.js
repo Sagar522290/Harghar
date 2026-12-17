@@ -124,4 +124,103 @@ async function createOrder(request, response) {
   response.status(201).json({ success: true, data: order });
 }
 
-module.exports = { createOrder, getOrder, listOrders };
+async function listAdminOrders(request, response) {
+  const status = typeof request.query.status === "string" ? request.query.status : "";
+  const search = typeof request.query.search === "string" ? request.query.search.trim() : "";
+  const filter = {};
+  if (status && status !== "all") filter.status = status;
+  if (search) {
+    const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter.$or = [
+      { "shippingAddress.name": { $regex: escaped, $options: "i" } },
+      { "shippingAddress.city": { $regex: escaped, $options: "i" } },
+      { "items.name": { $regex: escaped, $options: "i" } },
+      { idempotencyKey: { $regex: escaped, $options: "i" } },
+    ];
+  }
+  const orders = await Order.find(filter)
+    .populate("user", "name email")
+    .sort({ createdAt: -1 })
+    .limit(500)
+    .lean();
+  response.json({ success: true, data: orders });
+}
+
+async function updateAdminOrder(request, response) {
+  if (!mongoose.Types.ObjectId.isValid(request.params.orderId)) {
+    response.status(400).json({ success: false, message: "Order ID is invalid." });
+    return;
+  }
+  const status = request.body && request.body.status;
+  const allowed = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
+  if (!allowed.includes(status)) {
+    response.status(400).json({ success: false, message: "Choose a valid order status." });
+    return;
+  }
+  const order = await Order.findByIdAndUpdate(
+    request.params.orderId,
+    { $set: { status } },
+    { new: true, runValidators: true },
+  ).populate("user", "name email");
+  if (!order) {
+    response.status(404).json({ success: false, message: "Order not found." });
+    return;
+  }
+  response.json({ success: true, data: order });
+}
+
+async function listReturnRequests(request, response) {
+  const status = typeof request.query.status === "string" ? request.query.status : "all";
+  const filter = { "returnRequest.status": { $ne: null } };
+  if (status !== "all") filter["returnRequest.status"] = status;
+  const orders = await Order.find(filter)
+    .populate("user", "name email")
+    .sort({ "returnRequest.requestedAt": -1 })
+    .lean();
+  response.json({ success: true, data: orders });
+}
+
+async function updateReturnRequest(request, response) {
+  if (!mongoose.Types.ObjectId.isValid(request.params.orderId)) {
+    response.status(400).json({ success: false, message: "Order ID is invalid." });
+    return;
+  }
+  const status = request.body && request.body.status;
+  const allowed = ["approved", "rejected", "refunded"];
+  if (!allowed.includes(status)) {
+    response.status(400).json({ success: false, message: "Choose a valid return status." });
+    return;
+  }
+  const refundAmount = Number(request.body.refundAmount);
+  if (status === "refunded" && (!Number.isFinite(refundAmount) || refundAmount < 0)) {
+    response.status(400).json({ success: false, message: "Enter a valid refund amount." });
+    return;
+  }
+  const order = await Order.findOneAndUpdate(
+    { _id: request.params.orderId, "returnRequest.status": { $ne: null } },
+    {
+      $set: {
+        "returnRequest.status": status,
+        "returnRequest.notes": typeof request.body.notes === "string" ? request.body.notes.trim().slice(0, 1000) : "",
+        "returnRequest.refundAmount": status === "refunded" ? refundAmount : 0,
+        "returnRequest.processedAt": new Date(),
+      },
+    },
+    { new: true, runValidators: true },
+  ).populate("user", "name email");
+  if (!order) {
+    response.status(404).json({ success: false, message: "Return request not found." });
+    return;
+  }
+  response.json({ success: true, data: order });
+}
+
+module.exports = {
+  createOrder,
+  getOrder,
+  listOrders,
+  listAdminOrders,
+  updateAdminOrder,
+  listReturnRequests,
+  updateReturnRequest,
+};

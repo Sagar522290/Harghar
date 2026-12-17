@@ -22,6 +22,22 @@ const shippingAddressSchema = new mongoose.Schema(
   { _id: false },
 );
 
+const returnRequestSchema = new mongoose.Schema(
+  {
+    status: {
+      type: String,
+      enum: ["requested", "approved", "rejected", "refunded"],
+      default: "requested",
+    },
+    reason: { type: String, required: true, trim: true, maxlength: 500 },
+    refundAmount: { type: Number, min: 0, default: 0 },
+    notes: { type: String, trim: true, maxlength: 1000, default: "" },
+    requestedAt: { type: Date, default: Date.now },
+    processedAt: { type: Date, default: null },
+  },
+  { _id: false },
+);
+
 const orderSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
@@ -30,7 +46,12 @@ const orderSchema = new mongoose.Schema(
     items: { type: [orderItemSchema], required: true, validate: (items) => items.length > 0 },
     shippingAddress: { type: shippingAddressSchema, required: true },
     total: { type: Number, required: true, min: 0 },
-    status: { type: String, enum: ["pending"], default: "pending", immutable: true },
+    status: {
+      type: String,
+      enum: ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"],
+      default: "pending",
+    },
+    returnRequest: { type: returnRequestSchema, default: null },
   },
   { timestamps: true },
 );

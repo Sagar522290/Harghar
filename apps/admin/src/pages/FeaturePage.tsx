@@ -10,8 +10,11 @@ function FeaturePage({ title, description, capabilities }: FeaturePageProps) {
   return (
     <AdminLayout>
       <div className="dashboard-title feature-page-title">
-        <h1>{title}</h1>
-        <span className="order-status processing">In Development</span>
+        <div className="dashboard-heading">
+          <div className="dashboard-eyebrow">Management</div>
+          <h1>{title}</h1>
+        </div>
+        <span className="feature-status"><i /> Module active</span>
       </div>
       <p className="feature-description">{description}</p>
       <section className="panel feature-panel">

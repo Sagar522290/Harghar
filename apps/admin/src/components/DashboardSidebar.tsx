@@ -36,6 +36,7 @@ function DashboardSidebar({ isOpen, onNavigate }: DashboardSidebarProps) {
         ))}
       </nav>
       <div className="sidebar-bottom">
+        <div className="sidebar-status"><i /> System operational</div>
         <span>HARghAR ADMIN</span>
         <b>Version 1.0.0</b>
       </div>

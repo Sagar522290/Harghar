@@ -7,6 +7,10 @@ const productSchema = new mongoose.Schema(
     category: { type: mongoose.Schema.Types.ObjectId, ref: "Category", required: true, index: true },
     price: { type: Number, required: true, min: 0 },
     stock: { type: Number, required: true, min: 0, default: 0 },
+    compareAtPrice: { type: Number, min: 0, default: null },
+    discountPercent: { type: Number, min: 0, max: 100, default: 0 },
+    offerName: { type: String, trim: true, maxlength: 120, default: "" },
+    offerEndsAt: { type: Date, default: null },
     images: {
       type: [{ type: String, trim: true, maxlength: 2048 }],
       default: [],

@@ -1,7 +1,11 @@
-import Icon from "./Icon";
 import LineChart from "./LineChart";
+import { useState } from "react";
+import type { Order } from "../api/client";
 
-function RevenuePanel() {
+interface RevenueProps { orders: Order[] }
+
+function RevenuePanel({ orders }: RevenueProps) {
+  const [period, setPeriod] = useState("This week");
   return (
     <article className="panel revenue-panel">
       <div className="panel-title">
@@ -9,9 +13,13 @@ function RevenuePanel() {
           <h2>Total Revenue</h2>
           <p>Revenue overview for this week</p>
         </div>
-        <button className="period-button small">This week <Icon name="chevron" size={12} /></button>
+        <select className="period-button small" value={period} onChange={(event) => setPeriod(event.target.value)} aria-label="Revenue period">
+          <option>This week</option>
+          <option>Last week</option>
+          <option>This month</option>
+        </select>
       </div>
-      <LineChart />
+      <LineChart orders={orders} />
     </article>
   );
 }

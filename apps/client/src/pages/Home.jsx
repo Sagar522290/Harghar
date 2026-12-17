@@ -1,7 +1,102 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Footer from "../components/Footer";
 import logo from "../assets/HarGhar Logo.png";
 import categories from "../data/categories";
+
+const heroSlides = [
+  {
+    eyebrow: "Big Savings. Bigger Happiness!",
+    title: "Everything Your",
+    highlight: "Home Needs",
+    subtitle: "Shop Smart · Live Better",
+    description: "From daily essentials to the latest trends — HARghAR brings you the best products at unbeatable prices.",
+    accent: "#ff7900",
+    accentSoft: "#fff0df",
+    text: "#0b2b66",
+    background: "linear-gradient(135deg, #edf3ff 0%, #f7f8ff 55%, #ffdcb7 100%)",
+    tag: "Hot deals",
+    products: ["🎧", "📱", "👟", "🎁", "🧴"],
+  },
+  {
+    eyebrow: "Fresh Finds. Unbeatable Prices.",
+    title: "Style For Every",
+    highlight: "Everyday",
+    subtitle: "Looks You Love · Prices You Love More",
+    description: "Discover fashion, beauty and daily essentials selected to make every day feel a little more special.",
+    accent: "#7c3aed",
+    accentSoft: "#eee7ff",
+    text: "#312e81",
+    background: "linear-gradient(135deg, #f3efff 0%, #faf8ff 55%, #e9d5ff 100%)",
+    tag: "New arrivals",
+    products: ["👟", "🧥", "🕶️", "💄", "🧴"],
+  },
+  {
+    eyebrow: "Feel Good. Live Better.",
+    title: "Better Choices",
+    highlight: "For Your Home",
+    subtitle: "Fresh · Useful · Made for You",
+    description: "Upgrade your kitchen, workspace and everyday routine with quality picks for every corner of your home.",
+    accent: "#059669",
+    accentSoft: "#dcfce7",
+    text: "#064e3b",
+    background: "linear-gradient(135deg, #edfdf5 0%, #f7fffb 55%, #c9f2dc 100%)",
+    tag: "Home essentials",
+    products: ["🏠", "🍳", "☕", "🪴", "🧺"],
+  },
+  {
+    eyebrow: "Little Prices. Big Smiles.",
+    title: "Fun Picks",
+    highlight: "For Little Ones",
+    subtitle: "Play · Learn · Grow",
+    description: "Explore toys, baby essentials and playful learning products designed for happy moments every day.",
+    accent: "#ec4899",
+    accentSoft: "#fce7f3",
+    text: "#831843",
+    background: "linear-gradient(135deg, #fff1f7 0%, #fff8fc 55%, #fbcfe8 100%)",
+    tag: "Kids & baby",
+    products: ["🧸", "🧩", "🚗", "🎨", "🍼"],
+  },
+  {
+    eyebrow: "Fuel Your Best Life",
+    title: "Move More",
+    highlight: "Feel Stronger",
+    subtitle: "Train · Recover · Repeat",
+    description: "Find sportswear, fitness gear and active-lifestyle essentials to help you stay motivated.",
+    accent: "#2563eb",
+    accentSoft: "#dbeafe",
+    text: "#1e3a8a",
+    background: "linear-gradient(135deg, #eff6ff 0%, #f8fbff 55%, #bfdbfe 100%)",
+    tag: "Sports & fitness",
+    products: ["🏀", "⚽", "🎾", "🏋️", "👟"],
+  },
+  {
+    eyebrow: "New Pages. New Ideas.",
+    title: "Read. Write.",
+    highlight: "Create More",
+    subtitle: "Books · Stationery · Inspiration",
+    description: "Discover books and everyday stationery for study, work, creativity and a lifetime of ideas.",
+    accent: "#d97706",
+    accentSoft: "#fef3c7",
+    text: "#78350f",
+    background: "linear-gradient(135deg, #fffbeb 0%, #fffdf7 55%, #fde68a 100%)",
+    tag: "Books & stationery",
+    products: ["📚", "✏️", "📓", "🎒", "🖍️"],
+  },
+  {
+    eyebrow: "Fresh Deals Every Day",
+    title: "Daily Needs",
+    highlight: "Made Simple",
+    subtitle: "Fresh · Fast · Reliable",
+    description: "Shop grocery and household essentials conveniently, with everyday value for the whole family.",
+    accent: "#16a34a",
+    accentSoft: "#dcfce7",
+    text: "#14532d",
+    background: "linear-gradient(135deg, #f0fdf4 0%, #fbfff9 55%, #bbf7d0 100%)",
+    tag: "Grocery & daily",
+    products: ["🛒", "🍎", "🥛", "🥦", "🍚"],
+  },
+];
 
 const benefits = [
   {
@@ -54,33 +149,50 @@ const benefits = [
 ];
 
 function Home() {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const slide = heroSlides[activeSlide];
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % heroSlides.length);
+    }, 7000);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
     <div className="flex flex-1 flex-col">
       <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 sm:px-6 lg:px-7">
         <section
           id="shop"
-          className="grid min-h-[530px] items-center gap-8 py-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-4 lg:py-12"
+          className="relative grid min-h-[530px] items-center gap-8 py-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-4 lg:py-12"
+          aria-roledescription="carousel"
+          aria-label="Featured offers"
         >
-          <div className="relative z-10 max-w-2xl">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-orange-100 px-4 py-2 text-sm font-bold text-[#102858]">
-              <svg className="h-5 w-5 text-[#ff7900]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <div key={`copy-${activeSlide}`} className="hero-slide-enter relative z-10 max-w-2xl" aria-live="polite">
+            <p
+              className="mb-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold"
+              style={{ backgroundColor: slide.accentSoft, color: slide.text }}
+            >
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ color: slide.accent }}>
                 <path d="M13.2 1 4 13h6l-.8 10L20 10h-6z" />
               </svg>
-              Big Savings. Bigger Happiness!
+              {slide.eyebrow}
             </p>
-            <h1 className="text-5xl font-black leading-[0.98] tracking-[-0.055em] text-[#0b2b66] sm:text-6xl lg:text-[clamp(4rem,6.1vw,6.6rem)]">
-              Everything Your
-              <span className="mt-1 block italic text-[#ff7900]">Home Needs</span>
+            <h1 className="text-5xl font-black leading-[0.98] tracking-[-0.055em] sm:text-6xl lg:text-[clamp(4rem,6.1vw,6.6rem)]" style={{ color: slide.text }}>
+              {slide.title}
+              <span className="mt-1 block italic" style={{ color: slide.accent }}>{slide.highlight}</span>
             </h1>
-            <h2 className="mt-4 text-2xl font-bold italic tracking-tight text-[#102858] sm:text-3xl">
-              Shop Smart <span className="text-[#ff7900]">·</span> Live Better
+            <h2 className="mt-4 text-2xl font-bold italic tracking-tight sm:text-3xl" style={{ color: slide.text }}>
+              {slide.subtitle}
             </h2>
             <p id="about" className="mt-5 max-w-lg text-base leading-7 text-[#243a63] sm:text-lg">
-              From daily essentials to the latest trends — HARghAR brings you the best products at unbeatable prices.
+              {slide.description}
             </p>
             <Link
               to="/shop"
-              className="mt-7 inline-flex items-center gap-3 rounded-full bg-[#ff7900] px-8 py-4 text-lg font-bold text-white shadow-lg shadow-orange-500/25 transition hover:-translate-y-0.5 hover:bg-[#ed6900] sm:text-xl"
+              className="mt-7 inline-flex items-center gap-3 rounded-full px-8 py-4 text-lg font-bold text-white shadow-lg transition hover:-translate-y-0.5 sm:text-xl"
+              style={{ backgroundColor: slide.accent, boxShadow: `0 16px 35px ${slide.accent}33` }}
             >
               <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M2 3h2l2.2 12.2a2 2 0 0 0 2 1.7h9.8a2 2 0 0 0 1.9-1.5L22 7H5.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -95,34 +207,51 @@ function Home() {
           <div
             role="img"
             aria-label="A HARghAR shopping bag surrounded by everyday products"
-            className="relative mx-auto aspect-[1.16] w-full max-w-[660px] overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#dce9ff] via-[#f2f4ff] to-[#ffdcb7] shadow-[0_24px_70px_rgba(16,40,88,0.12)]"
+            key={`visual-${activeSlide}`}
+            className="hero-slide-enter relative mx-auto aspect-[1.16] w-full max-w-[660px] overflow-hidden rounded-[2rem] shadow-[0_24px_70px_rgba(16,40,88,0.12)]"
+            style={{ background: slide.background }}
           >
-            <div className="absolute left-[8%] top-[10%] h-[27%] w-[25%] rounded-xl border-[8px] border-white/80 bg-gradient-to-br from-sky-100 to-indigo-100 shadow-inner" />
-            <div className="absolute right-[9%] top-[8%] h-[30%] w-[22%] rounded-xl border-[8px] border-white/80 bg-gradient-to-br from-blue-100 to-white/90 shadow-inner" />
+            <div className="hero-float absolute left-[8%] top-[10%] h-[27%] w-[25%] rounded-xl border-[8px] border-white/80 bg-white/55 shadow-inner" />
+            <div className="hero-float-delayed absolute right-[9%] top-[8%] h-[30%] w-[22%] rounded-xl border-[8px] border-white/80 bg-white/70 shadow-inner" />
             <div className="absolute bottom-0 h-[25%] w-full bg-white/70" />
             <div className="absolute bottom-[18%] left-[12%] h-[27%] w-4 rounded-full bg-emerald-700/80" />
             <div className="absolute bottom-[31%] left-[3%] h-[16%] w-24 rounded-[100%] bg-emerald-500/75 blur-[1px]" />
             <div className="absolute bottom-[40%] left-[10%] h-[16%] w-24 rotate-[-25deg] rounded-[100%] bg-emerald-600/70" />
             <div className="absolute bottom-[26%] left-[4%] h-[15%] w-20 rotate-[25deg] rounded-[100%] bg-emerald-400/80" />
 
-            <div className="absolute left-[39%] top-[14%] h-[18%] w-[30%] rounded-t-[45%] border-[10px] border-b-0 border-[#e86c09] sm:border-[12px] sm:border-b-0" />
-            <div className="absolute bottom-[13%] left-[31%] z-10 flex h-[55%] w-[43%] rotate-[-2deg] flex-col items-center justify-center rounded-b-2xl rounded-t-md bg-gradient-to-br from-[#ffad45] to-[#f47712] p-3 shadow-[0_20px_28px_rgba(112,62,20,0.25)]">
+            <div className="absolute left-[39%] top-[14%] h-[18%] w-[30%] rounded-t-[45%] border-[10px] border-b-0 sm:border-[12px] sm:border-b-0" style={{ borderColor: slide.accent }} />
+            <div className="hero-bag absolute bottom-[13%] left-[31%] z-10 flex h-[55%] w-[43%] rotate-[-2deg] flex-col items-center justify-center rounded-b-2xl rounded-t-md p-3 shadow-[0_20px_28px_rgba(112,62,20,0.25)]" style={{ background: `linear-gradient(135deg, ${slide.accent} 0%, ${slide.accent}cc 100%)` }}>
               <div className="w-full rounded-xl bg-white/90 p-2 shadow-sm sm:p-3">
                 <img className="mx-auto h-auto w-full max-w-[220px] object-contain" src={logo} alt="" />
               </div>
-              <span className="mt-2 text-[10px] font-bold text-[#0b2b66] sm:text-xs">SABKE GHAR KI ONLINE DUKAN</span>
+              <span className="mt-2 text-[10px] font-bold sm:text-xs" style={{ color: slide.text }}>SABKE GHAR KI ONLINE DUKAN</span>
             </div>
 
-            <div className="absolute left-[8%] top-[33%] z-20 grid h-[19%] w-[22%] place-items-center rounded-2xl border border-white bg-white/95 text-5xl shadow-xl sm:text-6xl" aria-hidden="true">🎧</div>
-            <div className="absolute right-[6%] top-[32%] z-20 grid h-[24%] w-[19%] place-items-center rounded-2xl border border-white bg-white/95 text-5xl shadow-xl sm:text-6xl" aria-hidden="true">📱</div>
-            <div className="absolute right-[11%] bottom-[10%] z-20 grid h-[19%] w-[25%] place-items-center rounded-2xl border border-white bg-white/95 text-5xl shadow-xl sm:text-6xl" aria-hidden="true">👟</div>
-            <div className="absolute left-[17%] bottom-[8%] z-20 grid h-[16%] w-[19%] place-items-center rounded-2xl border border-white bg-white/95 text-4xl shadow-xl sm:text-5xl" aria-hidden="true">🎁</div>
-            <div className="absolute right-[35%] top-[8%] z-20 grid h-[15%] w-[15%] place-items-center rounded-2xl border border-white bg-white/95 text-4xl shadow-xl sm:text-5xl" aria-hidden="true">🧴</div>
+            <div className="hero-float absolute left-[8%] top-[33%] z-20 grid h-[19%] w-[22%] place-items-center rounded-2xl border border-white bg-white/95 text-5xl shadow-xl sm:text-6xl" aria-hidden="true">{slide.products[0]}</div>
+            <div className="hero-float-delayed absolute right-[6%] top-[32%] z-20 grid h-[24%] w-[19%] place-items-center rounded-2xl border border-white bg-white/95 text-5xl shadow-xl sm:text-6xl" aria-hidden="true">{slide.products[1]}</div>
+            <div className="hero-float absolute right-[11%] bottom-[10%] z-20 grid h-[19%] w-[25%] place-items-center rounded-2xl border border-white bg-white/95 text-5xl shadow-xl sm:text-6xl" aria-hidden="true">{slide.products[2]}</div>
+            <div className="hero-float-delayed absolute left-[17%] bottom-[8%] z-20 grid h-[16%] w-[19%] place-items-center rounded-2xl border border-white bg-white/95 text-4xl shadow-xl sm:text-5xl" aria-hidden="true">{slide.products[3]}</div>
+            <div className="hero-float absolute right-[35%] top-[8%] z-20 grid h-[15%] w-[15%] place-items-center rounded-2xl border border-white bg-white/95 text-4xl shadow-xl sm:text-5xl" aria-hidden="true">{slide.products[4]}</div>
 
             <div className="absolute bottom-[5%] left-[29%] z-20 h-[4%] w-[47%] rounded-full bg-[#b8c5dc]/70 blur-md" />
-            <div className="absolute right-[4%] top-[18%] h-3 w-12 rotate-[-35deg] rounded-full bg-[#ff7900]" />
-            <div className="absolute right-[1%] top-[25%] h-3 w-10 rotate-[-15deg] rounded-full bg-[#ff7900]" />
-            <div className="absolute right-[5%] top-[31%] h-3 w-8 rotate-[15deg] rounded-full bg-[#ff7900]" />
+            <div className="absolute right-[4%] top-[18%] h-3 w-12 rotate-[-35deg] rounded-full" style={{ backgroundColor: slide.accent }} />
+            <div className="absolute right-[1%] top-[25%] h-3 w-10 rotate-[-15deg] rounded-full" style={{ backgroundColor: slide.accent }} />
+            <div className="absolute right-[5%] top-[31%] h-3 w-8 rotate-[15deg] rounded-full" style={{ backgroundColor: slide.accent }} />
+          </div>
+
+          <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 lg:bottom-6" role="tablist" aria-label="Choose hero slide">
+            {heroSlides.map((item, index) => (
+              <button
+                key={item.highlight}
+                type="button"
+                role="tab"
+                aria-selected={activeSlide === index}
+                aria-label={`Show slide ${index + 1}: ${item.highlight}`}
+                onClick={() => setActiveSlide(index)}
+                className={`hero-dot h-2.5 rounded-full transition-all duration-300 ${activeSlide === index ? "w-9" : "w-2.5"}`}
+                style={{ backgroundColor: activeSlide === index ? item.accent : "#94a3b8" }}
+              />
+            ))}
           </div>
         </section>
 

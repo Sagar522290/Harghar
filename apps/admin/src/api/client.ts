@@ -81,3 +81,164 @@ export function login(email: string, password: string): Promise<LoginResponse> {
     false,
   );
 }
+
+export interface Category {
+  _id: string;
+  name: string;
+  slug: string;
+}
+
+export interface Product {
+  _id: string;
+  name: string;
+  description: string;
+  category: Category;
+  price: number;
+  stock: number;
+  images: string[];
+  isActive: boolean;
+  compareAtPrice?: number | null;
+  discountPercent?: number;
+  offerName?: string;
+  offerEndsAt?: string | null;
+  createdAt?: string;
+}
+
+export interface ProductListResponse {
+  success: boolean;
+  data: Product[];
+  pagination: { page: number; limit: number; total: number; pages: number };
+}
+
+export interface CategoryListResponse {
+  success: boolean;
+  data: Category[];
+}
+
+export function listProducts(search = ""): Promise<ProductListResponse> {
+  const query = search.trim() ? `?q=${encodeURIComponent(search.trim())}&limit=100` : "?limit=100";
+  return apiRequest<ProductListResponse>(`/api/products${query}`);
+}
+
+export function listCategories(): Promise<CategoryListResponse> {
+  return apiRequest<CategoryListResponse>("/api/categories");
+}
+
+export function createProduct(input: {
+  name: string;
+  description: string;
+  category: string;
+  price: number;
+  stock: number;
+  images: string[];
+}): Promise<{ success: boolean; data: Product }> {
+  return apiRequest("/api/products", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateProduct(id: string, input: {
+  name: string;
+  description: string;
+  category: string;
+  price: number;
+  stock: number;
+  images: string[];
+  compareAtPrice?: number | null;
+  discountPercent?: number;
+  offerName?: string;
+  offerEndsAt?: string | null;
+}): Promise<{ success: boolean; data: Product }> {
+  return apiRequest(`/api/products/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
+export function removeProduct(id: string): Promise<{ success: boolean; message: string }> {
+  return apiRequest(`/api/products/${id}`, { method: "DELETE" });
+}
+
+export interface Order {
+  _id: string;
+  idempotencyKey: string;
+  items: Array<{ name: string; unitPrice: number; quantity: number }>;
+  shippingAddress: {
+    name: string;
+    phone: string;
+    street: string;
+    city: string;
+    postalCode: string;
+    country: string;
+  };
+  total: number;
+  status: "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled";
+  user?: { name?: string; email?: string };
+  createdAt: string;
+}
+
+export function listAdminOrders(status = "all", search = ""): Promise<{ success: boolean; data: Order[] }> {
+  const params = new URLSearchParams({ status });
+  if (search.trim()) params.set("search", search.trim());
+  return apiRequest(`/api/orders/admin/all?${params.toString()}`);
+}
+
+export function updateAdminOrder(id: string, status: Order["status"]): Promise<{ success: boolean; data: Order }> {
+  return apiRequest(`/api/orders/admin/${id}/status`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+}
+
+export interface Customer {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: string;
+  orderCount: number;
+  spent: number;
+  lastOrderAt: string | null;
+}
+
+export interface ReturnRequest {
+  _id: string;
+  total: number;
+  status: Order["status"];
+  user?: { name?: string; email?: string };
+  shippingAddress: { name: string };
+  items: Array<{ name: string; quantity: number; unitPrice: number }>;
+  returnRequest: {
+    status: "requested" | "approved" | "rejected" | "refunded";
+    reason: string;
+    refundAmount: number;
+    notes: string;
+    requestedAt: string;
+    processedAt: string | null;
+  };
+}
+
+export function listAdminCustomers(search = ""): Promise<{ success: boolean; data: Customer[] }> {
+  const params = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : "";
+  return apiRequest(`/api/users/admin/all${params}`);
+}
+
+export function listReturnRequests(status = "all"): Promise<{ success: boolean; data: ReturnRequest[] }> {
+  return apiRequest(`/api/orders/admin/returns?status=${encodeURIComponent(status)}`);
+}
+
+export function updateReturnRequest(
+  orderId: string,
+  status: "approved" | "rejected" | "refunded",
+  refundAmount = 0,
+  notes = "",
+): Promise<{ success: boolean; data: ReturnRequest }> {
+  return apiRequest(`/api/orders/admin/${orderId}/return`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status, refundAmount, notes }),
+  });
+}

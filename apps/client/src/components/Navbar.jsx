@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import logo from "../assets/HarGhar Logo.png";
 
 function Chevron() {
@@ -12,6 +12,17 @@ function Chevron() {
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  const navItems = [
+    { label: "Home", to: "/", dropdown: false },
+    { label: "Shop", to: "/shop", dropdown: true },
+    { label: "Categories", to: "/categories", dropdown: true },
+    { label: "About", to: "/about", dropdown: false },
+    { label: "Contact", to: "/contact", dropdown: false },
+  ];
+
+  const isActive = (to) => pathname === to || (to !== "/" && pathname.startsWith(to));
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -27,47 +38,44 @@ function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 w-full">
       <nav
-        className="relative flex min-h-[88px] w-full items-center justify-between gap-3 border-b border-white/80 bg-white/95 px-4 py-3 shadow-[0_12px_35px_rgba(20,40,90,0.10)] backdrop-blur sm:gap-4 sm:px-6 lg:px-7"
+        className="relative grid min-h-[88px] w-full grid-cols-[auto_1fr] items-center gap-3 border-b border-white/80 bg-white/95 px-4 py-3 shadow-[0_12px_35px_rgba(20,40,90,0.10)] backdrop-blur sm:px-6 lg:grid-cols-[100px_minmax(390px,1fr)_minmax(240px,480px)_auto] lg:gap-5 lg:px-7"
         aria-label="Main navigation"
       >
         <Link to="/" className="shrink-0" aria-label="HARghAR home">
           <img className="h-11 w-auto object-contain sm:h-[58px]" src={logo} alt="HARghAR" />
         </Link>
 
-        <div className="hidden items-center gap-0 text-xs font-semibold text-[#112858] lg:flex lg:text-sm">
-          <Link to="/" className="rounded-full bg-[#ff7900] px-3 py-2.5 text-white shadow-sm lg:px-5 lg:py-3">
-            Home
-          </Link>
-          <Link to="/shop" className="flex items-center gap-1 rounded-full px-2 py-2.5 hover:text-[#f16a00] lg:px-3 lg:py-3">
-            Shop <Chevron />
-          </Link>
-          <Link
-            to="/categories"
-            className="flex items-center gap-1 rounded-full px-2 py-2.5 hover:text-[#f16a00] lg:px-3 lg:py-3"
-          >
-            Categories <Chevron />
-          </Link>
-          <Link to="/about" className="rounded-full px-2 py-2.5 hover:text-[#f16a00] lg:px-3 lg:py-3">
-            About
-          </Link>
-          <Link to="/contact" className="rounded-full px-2 py-2.5 hover:text-[#f16a00] lg:px-3 lg:py-3">
-            Contact
-          </Link>
+        <div className="hidden items-center justify-start gap-1 whitespace-nowrap text-xs font-semibold text-[#112858] lg:flex lg:text-sm">
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`flex items-center gap-1 rounded-full px-2 py-2.5 transition lg:px-3 lg:py-3 ${
+                isActive(item.to)
+                  ? "text-[#f16a00] underline decoration-[#ff7900] decoration-2 underline-offset-8"
+                  : "text-[#112858] hover:text-[#f16a00] hover:underline hover:decoration-[#ff7900] hover:decoration-2 hover:underline-offset-8"
+              }`}
+            >
+              {item.label}
+              {item.dropdown && <Chevron />}
+            </Link>
+          ))}
         </div>
 
-        <div className="flex shrink-0 items-center gap-3 sm:gap-5">
-          <label className="hidden h-11 w-40 items-center gap-2 rounded-full border border-indigo-100 bg-[#f7f8ff] px-3 text-[#102858] xl:flex 2xl:w-52 2xl:px-4">
-            <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8" />
-              <path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-            <input
-              className="w-full bg-transparent text-xs outline-none placeholder:text-slate-500"
-              type="search"
-              placeholder="Search products..."
-              aria-label="Search products"
-            />
-          </label>
+        <label className="hidden h-11 w-full items-center gap-3 rounded-full border border-indigo-100 bg-[#f7f8ff] px-4 text-[#102858] lg:flex">
+          <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8" />
+            <path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          <input
+            className="w-full bg-transparent text-sm outline-none placeholder:text-slate-500"
+            type="search"
+            placeholder="Search products..."
+            aria-label="Search products"
+          />
+        </label>
+
+        <div className="flex justify-end items-center gap-3 sm:gap-5">
           <Link to="/profile" className="text-[#102858] transition hover:text-[#f16a00]" aria-label="Your profile">
             <svg className="h-7 w-7 sm:h-8 sm:w-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="12" cy="7.5" r="3.5" stroke="currentColor" strokeWidth="1.7" />
@@ -121,21 +129,32 @@ function Navbar() {
         className={`${menuOpen ? "block" : "hidden"} absolute inset-x-0 top-full border-b border-slate-200 bg-white px-4 py-3 shadow-lg lg:hidden`}
       >
         <div className="mx-auto grid max-w-6xl gap-1">
-          <Link className="rounded-xl bg-orange-50 px-4 py-3 text-sm font-semibold text-[#e96700]" to="/" onClick={() => setMenuOpen(false)}>
-            Home
-          </Link>
-          <Link className="rounded-xl px-4 py-3 text-sm font-semibold text-[#102858] hover:bg-slate-50" to="/shop" onClick={() => setMenuOpen(false)}>
-            Shop
-          </Link>
-          <Link className="rounded-xl px-4 py-3 text-sm font-semibold text-[#102858] hover:bg-slate-50" to="/categories" onClick={() => setMenuOpen(false)}>
-            Categories
-          </Link>
-          <Link className="rounded-xl px-4 py-3 text-sm font-semibold text-[#102858] hover:bg-slate-50" to="/about" onClick={() => setMenuOpen(false)}>
-            About
-          </Link>
-          <Link className="rounded-xl px-4 py-3 text-sm font-semibold text-[#102858] hover:bg-slate-50" to="/contact" onClick={() => setMenuOpen(false)}>
-            Contact
-          </Link>
+          <label className="mb-2 flex h-11 items-center gap-3 rounded-full border border-indigo-100 bg-[#f7f8ff] px-4 text-[#102858]">
+            <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.8" />
+              <path d="m16 16 4.2 4.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            <input
+              className="w-full bg-transparent text-sm outline-none placeholder:text-slate-500"
+              type="search"
+              placeholder="Search products..."
+              aria-label="Search products"
+            />
+          </label>
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                isActive(item.to)
+                  ? "text-[#f16a00] underline decoration-[#ff7900] decoration-2 underline-offset-8"
+                  : "text-[#102858] hover:bg-slate-50 hover:text-[#f16a00] hover:underline hover:decoration-[#ff7900] hover:decoration-2 hover:underline-offset-8"
+              }`}
+              to={item.to}
+              onClick={() => setMenuOpen(false)}
+            >
+              {item.label}
+            </Link>
+          ))}
         </div>
       </nav>
     </header>

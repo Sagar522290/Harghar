@@ -1,4 +1,31 @@
-function LineChart() {
+import type { Order } from "../api/client";
+
+interface LineChartProps { orders: Order[] }
+
+function LineChart({ orders }: LineChartProps) {
+  const totals = [0, 0, 0, 0, 0, 0, 0];
+  const counts = [0, 0, 0, 0, 0, 0, 0];
+  const now = new Date();
+  for (const order of orders) {
+    const date = new Date(order.createdAt);
+    const age = Math.floor((now.getTime() - date.getTime()) / 86400000);
+    const index = 6 - age;
+    if (index >= 0 && index < 7) {
+      totals[index] += Number(order.total || 0);
+      counts[index] += 1;
+    }
+  }
+  const max = Math.max(1, ...totals, ...counts);
+  const orderPoints = counts.map((value, index) => ({
+    x: 40 + index * 77,
+    y: 150 - (value / max) * 120,
+  }));
+  const incomePoints = totals.map((value, index) => ({
+    x: 40 + index * 77,
+    y: 150 - (value / max) * 120,
+  }));
+  const orderPath = orderPoints.map((point, index) => `${index === 0 ? "M" : "L"}${point.x} ${point.y}`).join(" ");
+  const incomePath = incomePoints.map((point, index) => `${index === 0 ? "M" : "L"}${point.x} ${point.y}`).join(" ");
   return (
     <div className="line-chart">
       <div className="chart-legend">
@@ -9,16 +36,16 @@ function LineChart() {
         {[30, 60, 90, 120, 150].map((y) => (
           <g key={y}>
             <line x1="38" y1={y} x2="505" y2={y} className="chart-gridline" />
-            <text x="12" y={y + 4} className="chart-axis">{70 - Math.round((y - 30) / 3)}</text>
+            <text x="12" y={y + 4} className="chart-axis">{Math.round(max * (150 - y) / 120).toLocaleString("en-IN")}</text>
           </g>
         ))}
-        <path d="M40 143 C65 126 80 110 110 104 S160 134 190 120 S240 55 270 68 S320 155 350 130 S400 35 430 50 S480 90 505 104" className="chart-line-order" />
-        <path d="M40 162 C70 148 82 132 110 125 S160 94 190 110 S240 152 270 145 S320 80 350 68 S400 130 430 120 S478 70 505 48" className="chart-line-income" />
-        {[[40, 143], [110, 104], [190, 120], [270, 68], [350, 130], [430, 50], [505, 104]].map(([x, y]) => (
-          <circle key={`order-${x}`} cx={x} cy={y} r="3" className="chart-point-order" />
+        <path d={orderPath} className="chart-line-order" />
+        <path d={incomePath} className="chart-line-income" />
+        {orderPoints.map((point) => (
+          <circle key={`order-${point.x}`} cx={point.x} cy={point.y} r="3" className="chart-point-order" />
         ))}
-        {[[40, 162], [110, 125], [190, 110], [270, 145], [350, 68], [430, 120], [505, 48]].map(([x, y]) => (
-          <circle key={`income-${x}`} cx={x} cy={y} r="3" className="chart-point-income" />
+        {incomePoints.map((point) => (
+          <circle key={`income-${point.x}`} cx={point.x} cy={point.y} r="3" className="chart-point-income" />
         ))}
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day, index) => (
           <text key={day} x={40 + index * 77} y="187" textAnchor="middle" className="chart-axis">{day}</text>

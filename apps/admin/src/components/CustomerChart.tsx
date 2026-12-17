@@ -1,16 +1,30 @@
-import Icon from "./Icon";
+import { useState } from "react";
+import type { Order } from "../api/client";
 
-const weeklyData = [
-  { day: "Mon", orders: 10, income: 30 },
-  { day: "Tue", orders: 25, income: 28 },
-  { day: "Wed", orders: 3, income: 5 },
-  { day: "Thu", orders: 13, income: 5 },
-  { day: "Fri", orders: 28, income: 17 },
-  { day: "Sat", orders: 23, income: 3 },
-  { day: "Sun", orders: 8, income: 10 },
-];
+interface CustomerChartProps { orders: Order[] }
 
-function CustomerChart() {
+function CustomerChart({ orders }: CustomerChartProps) {
+  const [period, setPeriod] = useState("Last week");
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const counts = days.map((_, index) => {
+    const now = new Date();
+    const start = new Date(now);
+    start.setDate(now.getDate() - (6 - index));
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(start);
+    end.setHours(23, 59, 59, 999);
+    const dayOrders = orders.filter((order) => {
+      const date = new Date(order.createdAt);
+      return date >= start && date <= end;
+    });
+    return {
+      day: days[index],
+      orders: dayOrders.length,
+      income: dayOrders.reduce((sum, order) => sum + Number(order.total || 0), 0),
+    };
+  });
+  const maxOrders = Math.max(1, ...counts.map((item) => item.orders));
+  const maxIncome = Math.max(1, ...counts.map((item) => item.income));
   return (
     <article className="panel customers-panel">
       <div className="panel-title">
@@ -18,18 +32,22 @@ function CustomerChart() {
           <h2>Weekly Sales</h2>
           <p>Weekly sales comparison</p>
         </div>
-        <button className="period-button small">Last week <Icon name="chevron" size={12} /></button>
+        <select className="period-button small" value={period} onChange={(event) => setPeriod(event.target.value)} aria-label="Sales period">
+          <option>Last week</option>
+          <option>This week</option>
+          <option>This month</option>
+        </select>
       </div>
       <div className="bar-chart" role="img" aria-label="Weekly comparison of orders and income">
         <div className="bar-y-labels">
-          <span>30</span><span>25</span><span>20</span><span>15</span><span>10</span><span>5</span><span>0</span>
+          {[maxOrders, Math.round(maxOrders * .75), Math.round(maxOrders * .5), Math.round(maxOrders * .25), 0].map((label, index) => <span key={`axis-${index}-${label}`}>{label}</span>)}
         </div>
         <div className="bar-grid">
-          {weeklyData.map(({ day, orders, income }) => (
+          {counts.map(({ day, orders, income }) => (
             <div className="bar-day" key={day}>
               <div className="bar-pair">
-                <span className="bar-orange" style={{ height: `${orders * 3.4}px` }} />
-                <span className="bar-purple" style={{ height: `${income * 3.4}px` }} />
+                <span className="bar-orange" style={{ height: `${orders / maxOrders * 120}px` }} />
+                <span className="bar-purple" style={{ height: `${income / maxIncome * 120}px` }} />
               </div>
               <small>{day}</small>
             </div>

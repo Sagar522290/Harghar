@@ -1,11 +1,28 @@
-import { sellers } from "../data/dashboardData";
+import { Link } from "react-router-dom";
+import type { Order } from "../api/client";
 
-function TopSellingItems() {
+interface TopSellingProps { orders: Order[] }
+
+function TopSellingItems({ orders }: TopSellingProps) {
+  const totals = new Map<string, number>();
+  for (const order of orders) {
+    for (const item of order.items) totals.set(item.name, (totals.get(item.name) || 0) + item.quantity);
+  }
+  const sellers = Array.from(totals.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([name, quantity], index) => ({
+      name,
+      sku: `SOLD${String(index + 1).padStart(3, "0")}`,
+      emoji: ["👟", "🪑", "⌚", "👜", "🔊"][index % 5],
+      tone: ["blue", "sand", "lavender", "rose", "mint"][index % 5],
+      sale: `${quantity} units`,
+    }));
   return (
     <article className="panel sellers-panel">
       <div className="panel-title">
         <h2>Top Selling Items</h2>
-        <a href="#products">View all</a>
+        <Link to="/admin/products">View all</Link>
       </div>
       <div className="seller-list">
         {sellers.map((seller) => (
